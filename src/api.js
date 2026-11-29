@@ -44,7 +44,8 @@ async function getJson(path, { signal } = {}) {
     if (!body) {
       throw new ApiError('No se pudo conectar con el servidor.', { status: res.status, kind: 'red' })
     }
-    throw new ApiError(body.error || `Error ${res.status}`, { status: res.status, kind: 'servidor' })
+    const msg = typeof body.error === 'string' ? body.error : body.error?.message || `Error ${res.status}`
+    throw new ApiError(msg, { status: res.status, kind: 'servidor' })
   }
 
   return body
