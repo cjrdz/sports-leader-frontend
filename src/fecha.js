@@ -44,6 +44,20 @@ export function formatKickoff(iso) {
   return Number.isNaN(d.getTime()) ? '' : timeFmt.format(d)
 }
 
+const weekdayFmt = new Intl.DateTimeFormat('es-SV', { weekday: 'short', day: 'numeric' })
+
+/**
+ * Día y hora: "sáb 28 · 10:00 a. m.", o solo la hora si es hoy.
+ * Para eventos de varios días (sesiones de F1, carteleras de UFC).
+ */
+export function formatDayTime(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  if (toYmd(d) === todayYmd()) return `Hoy · ${timeFmt.format(d)}`
+  return `${weekdayFmt.format(d).replace('.', '')} · ${timeFmt.format(d)}`
+}
+
 export function secondsAgo(ts) {
   if (!ts) return null
   return Math.max(0, Math.round((Date.now() - ts) / 1000))

@@ -5,6 +5,7 @@ import StatusBadge from './StatusBadge.jsx'
 import TeamLogo from './TeamLogo.jsx'
 import Linescores from './Linescores.jsx'
 import { orderCompetitors } from '../partido.js'
+import { FightCard, RacingSessions } from './EventSessions.jsx'
 
 function TeamRow({ competitor, sport, league, showScore, dim }) {
   const team = competitor.team
@@ -49,6 +50,8 @@ export default function GameCard({ event, sport, league, individual, onOpen }) {
   const { rows, home, away } = orderCompetitors(competitors, sport)
   const showScore = kind === 'live' || kind === 'final'
   const someoneWon = rows.some((c) => c.winner)
+  // Eventos de varios días (F1, UFC): vienen con sus sesiones o peleas.
+  const multiDay = !!(event.sessions || event.fights)
 
   return (
     <article
@@ -67,7 +70,7 @@ export default function GameCard({ event, sport, league, individual, onOpen }) {
       })}
     >
       <header className="card-head">
-        <StatusBadge event={event} />
+        <StatusBadge event={event} withDay={multiDay} />
         {event.venue?.name && (
           <span className="venue" title={[event.venue.name, event.venue.city].filter(Boolean).join(', ')}>
             {event.venue.name}
@@ -75,7 +78,12 @@ export default function GameCard({ event, sport, league, individual, onOpen }) {
         )}
       </header>
 
-      {isIndividual ? (
+      {multiDay ? (
+        <>
+          {event.name && <h3 className="event-name">{event.name}</h3>}
+          {event.sessions ? <RacingSessions sessions={event.sessions} /> : <FightCard fights={event.fights} />}
+        </>
+      ) : isIndividual ? (
         <>
           {event.name && <h3 className="event-name">{event.name}</h3>}
           <IndividualEvent event={event} kind={kind} />
