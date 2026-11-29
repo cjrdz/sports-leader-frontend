@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGameSummary } from '../../hooks/useGameSummary.js'
+import { useLineups } from '../../hooks/useLineups.js'
 import { findLeague, teamLogoUrl } from '../../leagues.js'
 import { orderCompetitors } from '../../partido.js'
 import { statusInfo } from '../../status.js'
@@ -8,6 +9,7 @@ import OddsBar from '../OddsBar.jsx'
 import StatusBadge from '../StatusBadge.jsx'
 import TeamLogo from '../TeamLogo.jsx'
 import Leaders from './Leaders.jsx'
+import Lineups from './Lineups.jsx'
 import PlayersTable from './PlayersTable.jsx'
 import PlaysList from './PlaysList.jsx'
 import TeamStats from './TeamStats.jsx'
@@ -60,6 +62,8 @@ export default function GameDetail({ sport, league, eventId, onClose }) {
   const [tab, setTab] = useState('resumen')
   const dialogRef = useRef(null)
   const meta = findLeague(sport, league)
+  // Se piden de nuevo cada vez que se refresca el resumen (cambios y tarjetas en vivo).
+  const lineups = useLineups({ sport, league, eventId, refreshKey: data })
 
   // Cerrar con Escape, bloquear el scroll de fondo y enfocar el panel
   useEffect(() => {
@@ -83,6 +87,7 @@ export default function GameDetail({ sport, league, eventId, onClose }) {
   const hasPlays = Boolean(data?.plays?.scoring?.length || data?.plays?.recent?.length)
   const tabs = [
     { id: 'resumen', label: 'Resumen' },
+    lineups?.teams?.length === 2 && { id: 'alineaciones', label: 'Alineaciones' },
     players.length && { id: 'jugadores', label: 'Jugadores' },
     hasPlays && { id: 'jugadas', label: 'Jugadas' },
   ].filter(Boolean)
@@ -163,6 +168,8 @@ export default function GameDetail({ sport, league, eventId, onClose }) {
                 )}
               </>
             )}
+
+            {activeTab === 'alineaciones' && <Lineups lineups={lineups} />}
 
             {activeTab === 'jugadores' && <PlayersTable players={players} rows={rows} />}
 

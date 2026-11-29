@@ -1,15 +1,17 @@
-import { formatKickoff } from './fecha.js'
+import { formatDayTime, formatKickoff } from './fecha.js'
 
 const POSTPONED = /postpon|cancel|suspend|delay/i
 
-export function statusInfo(event) {
+/** `withDay`: mostrar también el día en eventos que no han empezado (F1, UFC). */
+export function statusInfo(event, { withDay = false } = {}) {
   const state = event.status?.state
   const detail = event.status?.detail ?? ''
 
   if (POSTPONED.test(detail)) return { kind: 'off', text: traducir(detail) }
   if (state === 'in') return { kind: 'live', text: traducir(detail) || 'En vivo' }
   if (state === 'post') return { kind: 'final', text: traducir(detail) || 'Final' }
-  return { kind: 'pre', text: formatKickoff(event.date) || traducir(detail) }
+  const when = withDay ? formatDayTime(event.date) : formatKickoff(event.date)
+  return { kind: 'pre', text: when || traducir(detail) }
 }
 
 // Traducción ligera de los textos más comunes que manda ESPN.

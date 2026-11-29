@@ -50,13 +50,39 @@ async function getJson(path, { signal } = {}) {
   return body
 }
 
-/** GET /api/scoreboard/:sport/:league?date=YYYYMMDD */
+// Automovilismo y MMA no usan el scoreboard del servidor: este solo trae la
+// primera sesión de cada evento (la Práctica 1 en F1, la primera preliminar en
+// UFC). /api/events lo atiende el propio proxy con todas las sesiones/peleas.
+const FULL_EVENT_SPORTS = new Set(['racing', 'mma'])
+
+/** GET /api/scoreboard/:sport/:league?date=YYYYMMDD (o /api/events/... para racing y mma) */
 export function fetchScoreboard({ sport, league, date }, opts) {
   const qs = date ? `?date=${encodeURIComponent(date)}` : ''
-  return getJson(`/api/scoreboard/${sport}/${league}${qs}`, opts)
+  const base = FULL_EVENT_SPORTS.has(sport) ? 'events' : 'scoreboard'
+  return getJson(`/api/${base}/${sport}/${league}${qs}`, opts)
 }
 
 /** GET /api/game/:sport/:league/:eventId/summary */
 export function fetchGameSummary({ sport, league, eventId }, opts) {
   return getJson(`/api/game/${sport}/${league}/${encodeURIComponent(eventId)}/summary`, opts)
+}
+
+/** GET /api/standings/:sport/:league (servidor sports-leader-mcp) */
+export function fetchStandings({ sport, league }, opts) {
+  return getJson(`/api/standings/${sport}/${league}`, opts)
+}
+
+/** GET /api/leaders/:sport/:league (lo atiende el propio proxy, ver server/leaders.js) */
+export function fetchLeaders({ sport, league }, opts) {
+  return getJson(`/api/leaders/${sport}/${league}`, opts)
+}
+
+/** GET /api/lineups/:sport/:league/:eventId (ESPN, ver server/lineups.js) */
+export function fetchLineups({ sport, league, eventId }, opts) {
+  return getJson(`/api/lineups/${sport}/${league}/${encodeURIComponent(eventId)}`, opts)
+}
+
+/** GET /api/zones/:sport/:league (ESPN, ver server/zones.js) */
+export function fetchZones({ sport, league }, opts) {
+  return getJson(`/api/zones/${sport}/${league}`, opts)
 }
